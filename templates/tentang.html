@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% from "makro.html" import tombol_kembali %}
+{% block judul %}Tentang Website | Rekomendasi Film{% endblock %}
+
+{% block isi %}
+{{ tombol_kembali(url_for('beranda') if pengguna else url_for('masuk')) }}
+<section class="kepala-halaman">
+  <h1>Tentang Website</h1>
+  <p><strong>Rekomendasi Film</strong> adalah website untuk membantu kamu menemukan tontonan film yang sesuai dengan selera dan minatmu secara cepat dan mudah.</p>
+</section>
+
+<div class="tentang-grid">
+  <section class="tentang-kartu">
+    <h2>Apa Itu Website Ini?</h2>
+    <p>Banyak orang sering bingung memilih film yang cocok karena pilihannya sangat banyak. Website ini hadir untuk menyaring katalog film dan menampilkan rekomendasi yang paling sesuai dengan kesukaanmu.</p>
+    <p>Setiap kali kamu memilih film favorit, memberi rating bintang, atau membuka halaman film, sistem akan mempelajari selera tontonanmu dari genre, alur cerita, sutradara, pemeran, hingga negara produksinya.</p>
+  </section>
+
+  <section class="tentang-kartu">
+    <h2>Fitur Utama</h2>
+    <ul class="daftar-ringkas">
+      <li><strong>Rekomendasi Personal:</strong> Beranda otomatis menampilkan film pilihan yang menyesuaikan dengan selera dan rating bintang yang kamu berikan.</li>
+      <li><strong>Pencarian &amp; Filter Lengkap:</strong> Cari film berdasarkan judul, genre, kata kunci sinopsis, sutradara, aktor, negara, atau tahun rilis.</li>
+      <li><strong>Detail Film, Pemeran &amp; Tempat Nonton:</strong> Lihat sinopsis, daftar pemeran, tautan trailer, serta platform streaming resmi yang menayangkan film tersebut.</li>
+      <li><strong>Profil &amp; Riwayat:</strong> Kelola foto profil, lihat kembali film yang pernah dibuka, dan perbarui pilihan film awal kapan saja.</li>
+    </ul>
+  </section>
+
+  <section class="tentang-kartu">
+    <h2>Cara Menggunakan</h2>
+    <ol class="alur-ringkas">
+      <li><strong>Daftar &amp; Masuk:</strong> Buat akun baru atau masuk dengan akun yang sudah terdaftar.</li>
+      <li><strong>Pilih Film Awal (Onboarding):</strong> Tandai minimal {{ min_onboarding }} film yang kamu suka atau tidak suka agar sistem mengenali seleramu.</li>
+      <li><strong>Jelajahi &amp; Beri Rating:</strong> Buka detail film untuk melihat informasi lengkap dan beri rating 1&ndash;5 bintang agar rekomendasi makin akurat.</li>
+      <li><strong>Tonton Filmnya:</strong> Cek platform streaming resmi atau cari trailernya langsung dari halaman detail film.</li>
+    </ol>
+  </section>
+
+  <section class="tentang-kartu">
+    <h2>Sumber Data Film</h2>
+    <p>Informasi film, poster, daftar pemeran, dan info platform streaming pada website ini bersumber dari layanan <strong>The Movie Database (TMDb)</strong>.</p>
+    <p class="catatan-sumber">Produk ini menggunakan TMDb API tetapi tidak didukung atau disertifikasi oleh TMDb.</p>
+    <div class="baris-tombol" style="margin-top: 1.1rem;">
+      {% if pengguna and pengguna.peran == 'pengguna' and pengguna.onboarding_selesai %}
+      <a class="tombol" href="{{ url_for('beranda') }}">Ke Beranda</a>
+      <a class="tombol sekunder" href="{{ url_for('cari') }}">Cari Film</a>
+      {% elif pengguna and pengguna.peran == 'admin' %}
+      <a class="tombol" href="{{ url_for('admin_beranda') }}">Ke Dasbor Admin</a>
+      {% elif pengguna %}
+      <a class="tombol" href="{{ url_for('onboarding') }}">Lanjutkan Onboarding</a>
+      {% else %}
+      <a class="tombol" href="{{ url_for('masuk') }}">Masuk</a>
+      <a class="tombol sekunder" href="{{ url_for('daftar_akun') }}">Daftar Akun</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<section class="bagian" id="penilaian-web">
+  <h2 class="judul-penilaian">Penilaian Website</h2>
+  <div class="penilaian-ringkas">
+    <div class="skor-utama">
+      <div class="angka-skor"><strong>{{ rata_rating | angka(1) }}</strong><span>/ 5</span></div>
+      <div class="bintang-tampil" aria-label="Rata-rata {{ rata_rating | angka(1) }} dari 5">
+        {% for i in range(1, 6) %}
+        <span class="{{ 'aktif' if i <= (rata_rating | round(0, 'floor')) }}">★</span>
+        {% endfor %}
+      </div>
+      <p>{{ total_ulasan }} penilaian pengguna</p>
+    </div>
+    <div class="bar-distribusi">
+      {% for b in (5, 4, 3, 2, 1) %}
+      {% set jumlah = distribusi[b] %}
+      {% set persen = ((jumlah / total_ulasan) * 100) | round(0) | int if total_ulasan else 0 %}
+      <div class="baris-bar">
+        <span class="label-b">{{ b }} ★</span>
+        <div class="rel-bar"><div class="isi-bar" style="width: {{ persen }}%;"></div></div>
+        <span class="hitung-b">{{ jumlah }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if pengguna and pengguna.peran == 'pengguna' %}
+  <section class="tentang-kartu form-penilaian-kartu">
+    <h3>{{ 'Perbarui Penilaianmu' if penilaian_saya else 'Beri Penilaian Website Ini' }}</h3>
+    <form method="post" action="{{ url_for('tentang') }}" class="form-penilaian">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="pilih-bintang-shopee">
+        <span class="label-kualitas">Kualitas Website:</span>
+        <div class="bintang-input" id="bintang-input" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
+          {% set rating_awal = penilaian_saya.rating if penilaian_saya else 5 %}
+          {% for i in range(1, 6) %}
+          <label title="{{ i }} bintang">
+            <input type="radio" name="rating" value="{{ i }}" {{ 'checked' if rating_awal == i }} required>
+            <span class="ikon-bintang {{ 'aktif' if i <= rating_awal }}">★</span>
+          </label>
+          {% endfor %}
+        </div>
+        <span class="label-nilai-bintang" id="label-nilai-bintang"></span>
+      </div>
+      <div class="tag-cepat" id="tag-cepat">
+        {% for tag in ('Rekomendasi akurat', 'Tampilan rapi & nyaman', 'Pencarian film cepat', 'Mudah digunakan') %}
+        <button type="button" class="chip chip-tag" data-tag="{{ tag }}">{{ tag }}</button>
+        {% endfor %}
+      </div>
+      <label class="label-ulasan">
+        <span>Ulasanmu</span>
+        <textarea id="input-ulasan" name="ulasan" rows="3" maxlength="1000" required placeholder="Bagikan pengalamanmu menggunakan website rekomendasi film ini...">{{ penilaian_saya.ulasan if penilaian_saya else '' }}</textarea>
+      </label>
+      <div class="baris-tombol">
+        <button class="tombol">{{ 'Simpan Perubahan' if penilaian_saya else 'Kirim Penilaian' }}</button>
+      </div>
+    </form>
+  </section>
+  {% elif not pengguna %}
+  <p class="catatan-masuk-nilai"><a href="{{ url_for('masuk', next=url_for('tentang')) }}">Masuk sebagai pengguna</a> untuk memberikan bintang dan ulasanmu.</p>
+  {% endif %}
+
+  <div class="daftar-ulasan">
+    {% for u in ulasan_list %}
+    <article class="kartu-ulasan">
+      <div class="kepala-ulasan">
+        <div class="ulasan-user">
+          <span class="avatar-ulasan">
+            {% if u.foto_profil %}
+            <img src="{{ url_for('static', filename='uploads/profil/' + u.foto_profil) }}" alt="">
+            {% else %}
+            {{ u.nama[:1] | upper }}
+            {% endif %}
+          </span>
+          <div>
+            <strong>{{ u.nama }}</strong>
+            <div class="bintang-kecil" aria-label="{{ u.rating }} dari 5 bintang">
+              {% for i in range(1, 6) %}<span class="{{ 'aktif' if i <= u.rating }}">★</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="ulasan-kanan">
+          <span class="tanggal-ulasan">{{ u.tanggal.strftime('%d-%m-%Y %H:%M') }}</span>
+          {% if pengguna and pengguna.peran == 'admin' %}
+          <form method="post" action="{{ url_for('admin_hapus_penilaian_web', id_penilaian=u.id_penilaian) }}" onsubmit="return confirm('Hapus penilaian ini?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="tombol-teks tautan-kecil">Hapus</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      <p class="isi-ulasan">{{ u.ulasan }}</p>
+    </article>
+    {% else %}
+    <div class="kosong-blok">
+      <h2>Belum ada penilaian</h2>
+      <p>Jadilah pengguna pertama yang memberikan bintang dan ulasan untuk website ini.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+(() => {
+  const labelMap = {1: "Sangat Buruk", 2: "Buruk", 3: "Cukup", 4: "Baik", 5: "Sangat Baik"};
+  const grup = document.getElementById("bintang-input");
+  const labelEl = document.getElementById("label-nilai-bintang");
+  if (grup && labelEl) {
+    const segarkan = () => {
+      const terpilih = grup.querySelector('input[type="radio"]:checked');
+      const v = terpilih ? Number(terpilih.value) : 5;
+      labelEl.textContent = labelMap[v] || "";
+      grup.querySelectorAll("label").forEach((lbl, idx) => {
+        lbl.querySelector(".ikon-bintang").classList.toggle("aktif", idx + 1 <= v);
+      });
+    };
+    grup.querySelectorAll('input[type="radio"]').forEach((inp) => inp.addEventListener("change", segarkan));
+    segarkan();
+  }
+  const kotak = document.getElementById("input-ulasan");
+  document.querySelectorAll(".chip-tag").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!kotak) return;
+      const t = btn.dataset.tag;
+      if (!kotak.value.includes(t)) {
+        kotak.value = kotak.value.trim() ? `${kotak.value.trim()}. ${t}` : t;
+      }
+      kotak.focus();
+    });
+  });
+})();
+</script>
+{% endblock %}

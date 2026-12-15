@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block judul %}Masuk | Rekomendasi Film{% endblock %}
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-poster" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="eager">
+  {% endfor %}
+</div>
+{% endif %}
+<div class="selubung-latar" aria-hidden="true"></div>
+{% endblock %}
+{% block isi %}
+<section class="form-sempit">
+  <div class="kepala-auth">
+    <h1>Masuk</h1>
+    <p>Masuk untuk menggunakan fitur rekomendasi film terbaik.</p>
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+    <label>Kata sandi <input type="password" name="sandi" required autocomplete="current-password" placeholder="••••••••"></label>
+    <div class="aksi-auth">
+      <button class="tombol">Masuk</button>
+    </div>
+  </form>
+  <p class="catatan">Belum punya akun? <a href="{{ url_for('daftar_akun') }}">Daftar</a></p>
+</section>
+{% endblock %}

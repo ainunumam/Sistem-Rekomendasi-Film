@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "makro.html" import bintang, poster_film, tombol_kembali with context %}
+{% block judul %}Evaluasi Precision | Rekomendasi Film{% endblock %}
+{% block isi %}
+{{ tombol_kembali(url_for('beranda')) }}
+<section class="kepala-halaman">
+  <h1>Evaluasi Precision</h1>
+  <p>Beri rating pada setiap {{ k }} film rekomendasi teratas. Film dianggap <strong>relevan</strong> jika kamu memberi rating {{ batas_suka }} atau 5, dan tidak relevan jika rating 1 sampai 3. Precision@{{ k }} = jumlah film relevan / {{ k }}.</p>
+  {% if mode != 'hasil' and pilihan_k | length > 1 %}
+  <form class="pilih-k" method="get">
+    <label for="k">Jumlah rekomendasi (K)</label>
+    <select id="k" name="k" onchange="this.form.submit()">
+      {% for n in pilihan_k %}<option value="{{ n }}" {{ 'selected' if n == k }}>{{ n }}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</section>
+
+{% if mode == 'kosong' %}
+<div class="kosong-blok"><h2>Belum ada rekomendasi untuk dievaluasi</h2>
+<p>Tandai Suka atau beri rating tinggi pada beberapa film lebih dulu, lalu kembali ke halaman ini.</p></div>
+
+{% elif mode == 'isi' %}
+<p class="info-hasil">Daftar ini dibekukan saat evaluasi dimulai, jadi tetap sama walau profilmu berubah setelah kamu memberi rating. {{ terisi }} dari {{ k }} film sudah diberi rating.</p>
+<ol class="daftar-baris peringkat">
+  {% for d in detail %}
+  <li class="baris-film">
+    {% if d.film %}<a href="{{ url_for('film_detail', id_film=d.id_film) }}">{{ poster_film(d.film, 'kecil') }}</a>{% else %}<span></span>{% endif %}
+    <div>
+      <a class="judul-film" href="{{ url_for('film_detail', id_film=d.id_film) }}">{{ d.judul }}</a>
+      {% if d.film %}<span class="meta">{{ d.film.tahun_rilis }}, {{ d.film.genre | daftar | join(", ") }}</span>{% endif %}
+      <span class="meta">Cosine Similarity {{ d.skor | angka(4) }}</span>
+    </div>
+    <div class="aksi">
+      {{ bintang(d.id_film, d.rating, request.full_path.rstrip('?')) }}
+      {% if d.rating %}<span class="chip {{ 'suka' if d.rating >= batas_suka }}">{{ 'Relevan' if d.rating >= batas_suka else 'Tidak relevan' }}</span>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+<div class="baris-tombol bawah">
+  <form method="post" action="{{ url_for('evaluasi_hitung') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="id_evaluasi" value="{{ e.id_evaluasi }}">
+    <button class="tombol" {{ 'disabled' if terisi < k }}>Hitung dan simpan Precision@{{ k }}</button>
+  </form>
+  <form method="post" action="{{ url_for('evaluasi_baru', k=k) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="tombol sekunder">Mulai evaluasi baru</button>
+  </form>
+</div>
+
+{% elif mode == 'hasil' %}
+<section class="langkah">
+  <h2>Hasil evaluasi</h2>
+  <p class="rumus">Precision@K = jumlah film relevan / K<br>Precision@{{ e.k }} = {{ e.jumlah_relevan }} / {{ e.k }} = {{ e.nilai_precision | float | angka(2) }}  ({{ (e.nilai_precision | float * 100) | round(0) | int }}%)</p>
+  <p>Dari {{ e.k }} film rekomendasi, <strong>{{ e.jumlah_relevan }}</strong> film relevan (rating {{ batas_suka }} atau 5), sehingga <strong>Precision@{{ e.k }} = {{ e.nilai_precision | float | angka(2) }}</strong>.</p>
+  <div class="gulir"><table>
+    <thead><tr><th class="angka">No.</th><th>Film</th><th class="angka">Cosine Similarity</th><th class="angka">Rating</th><th>Relevan</th></tr></thead>
+    <tbody>
+    {% for d in detail %}
+      <tr><td class="angka">{{ loop.index }}</td><td>{{ d.judul }}</td><td class="angka">{{ d.skor | angka(6) }}</td><td class="angka">{{ d.rating }}</td><td>{{ 'Ya' if d.relevan else 'Tidak' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="catatan"><a href="{{ url_for('evaluasi', k=e.k) }}">Kembali ke evaluasi</a></p>
+</section>
+{% endif %}
+
+{% if selesai_lalu and mode != 'hasil' %}
+<section class="bagian">
+  <h2>Evaluasi sebelumnya</h2>
+  <div class="gulir"><table>
+    <thead><tr><th>Tanggal</th><th class="angka">K</th><th class="angka">Relevan</th><th class="angka">Precision@K</th><th></th></tr></thead>
+    <tbody>
+    {% for s in selesai_lalu %}
+      <tr><td>{{ s.tanggal.strftime('%d-%m-%Y %H:%M') }}</td><td class="angka">{{ s.k }}</td><td class="angka">{{ s.jumlah_relevan }}</td><td class="angka">{{ s.nilai_precision | float | angka(2) }}</td><td><a href="{{ url_for('evaluasi', lihat=s.id_evaluasi) }}">Lihat</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

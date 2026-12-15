@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "makro.html" import tombol_kembali %}
+{% block judul %}Perhitungan | Rekomendasi Film{% endblock %}
+{% block isi %}
+{{ tombol_kembali(url_for('beranda')) }}
+<section class="kepala-halaman">
+  <h1>Perhitungan langkah demi langkah</h1>
+  <p>Setiap langkah menampilkan rumus dan hasilnya lebih dulu, lalu tabel rinciannya. Angka dihitung dari data film dan preferensimu di database, mengikuti BAB III subbab 3.4.</p>
+</section>
+
+{% if kosong %}
+<div class="kosong-blok">
+  <h2>Belum ada profil untuk dihitung</h2>
+  <p>Perhitungan memerlukan minimal satu film bertanda Suka, berating {{ batas_suka }} atau lebih, atau ada di riwayat. Tandai film di <a href="{{ url_for('cari') }}">Cari Film</a>.</p>
+</div>
+{% else %}
+
+<nav class="nav-langkah" aria-label="Lompat ke langkah">
+  <a class="chip" href="#langkah-1">1. TF-IDF</a>
+  <a class="chip" href="#langkah-2">2. Sumber Preferensi</a>
+  <a class="chip" href="#langkah-3">3. Profil P_u</a>
+  <a class="chip" href="#langkah-4">4. Cosine Similarity</a>
+  <a class="chip" href="#langkah-5">5. Perankingan</a>
+</nav>
+
+<section class="langkah" id="langkah-1">
+  <h2>1. Pembobotan TF-IDF</h2>
+  <p class="rumus">TF(t,d) = jumlah kemunculan kata t pada dokumen d<br>IDF(t) = log10( N / df(t) )<br>W(t,d) = TF(t,d) × IDF(t)</p>
+  <p>Korpus berisi <strong>N = {{ model.n }}</strong> film dengan <strong>{{ model.df | length }}</strong> kata unik. Setiap film adalah satu dokumen dari gabungan lima atribut (genre, sinopsis, sutradara, aktor, negara). Teks diubah ke huruf kecil, dipecah menjadi kata, dan stopword bahasa Inggris dibuang.</p>
+</section>
+
+<section class="langkah" id="langkah-2">
+  <h2>2. Sumber preferensi</h2>
+  <p class="rumus">V_suka = rata-rata W film yang ditandai Suka<br>V_rating = Σ (R × W) / Σ R, untuk film berating ≥ {{ batas_suka }}{% if profil.sum_r %} (Σ R = {{ profil.sum_r }}){% endif %}<br>V_tonton = rata-rata W film pada riwayat tontonan</p>
+  <p>Profilmu memakai <strong>{{ film_suka | length }}</strong> film Suka, <strong>{{ film_tinggi | length }}</strong> film berating tinggi, dan <strong>{{ film_riwayat | length }}</strong> film riwayat tontonan. Satu film boleh muncul di lebih dari satu sumber.</p>
+  <div class="gulir"><table>
+    <thead><tr><th>Sumber</th><th class="angka">Jumlah film</th><th>Film</th></tr></thead>
+    <tbody>
+      <tr><td>Suka</td><td class="angka">{{ film_suka | length }}</td><td class="bungkus">{{ film_suka | map(attribute='judul') | join(", ") or "-" }}</td></tr>
+      <tr><td>Rating tinggi</td><td class="angka">{{ film_tinggi | length }}</td><td class="bungkus">{% for f, r in film_tinggi %}{{ f.judul }} ({{ r }}){{ ", " if not loop.last }}{% else %}-{% endfor %}</td></tr>
+      <tr><td>Riwayat tontonan</td><td class="angka">{{ film_riwayat | length }}</td><td class="bungkus">{{ film_riwayat | map(attribute='judul') | join(", ") or "-" }}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="langkah" id="langkah-3">
+  <h2>3. Profil preferensi pengguna</h2>
+  <p class="rumus">P_u = α × V_suka + β × V_rating + γ × V_tonton<br>α = {{ cfg.ALPHA }}, β = {{ cfg.BETA }}, γ = {{ cfg.GAMMA }}  (α + β + γ = {{ (cfg.ALPHA + cfg.BETA + cfg.GAMMA) | round(2) }})<br>|P_u| = √( Σ P_u(t)² ) = {{ profil.norma | angka(6) }}</p>
+  <p>Profil memiliki <strong>{{ profil.p | length }}</strong> kata dengan panjang vektor <strong>|P_u| = {{ profil.norma | angka(6) }}</strong>. Tabel menampilkan 15 kata dengan bobot tertinggi.</p>
+  <div class="gulir"><table>
+    <thead><tr><th>Kata</th><th class="angka">df</th><th class="angka">IDF</th><th class="angka">V_suka</th><th class="angka">V_rating</th><th class="angka">V_tonton</th><th class="angka">P_u(t)</th></tr></thead>
+    <tbody>
+    {% for t in term_profil %}
+      <tr><td class="mono">{{ t.term }}</td><td class="angka">{{ t.df }}</td><td class="angka">{{ t.idf | angka(5) }}</td><td class="angka">{{ t.v_suka | angka(4) }}</td><td class="angka">{{ t.v_rating | angka(4) }}</td><td class="angka">{{ t.v_tonton | angka(4) }}</td><td class="angka">{{ t.p | angka(4) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="langkah" id="langkah-4">
+  <h2>4. Cosine Similarity film kandidat</h2>
+  {% if rincian %}
+  <form class="pilih-k" method="get" action="{{ url_for('hitung') }}">
+    <label for="film-pilih">Film kandidat</label>
+    <select id="film-pilih" onchange="location.href='{{ url_for('hitung') }}/' + this.value + '?k={{ k }}'">
+      {% for f, skor in peringkat %}<option value="{{ f.id_film }}" {{ 'selected' if f.id_film == rincian.film.id_film }}>{{ f.judul }}</option>{% endfor %}
+      {% if rincian.film.id_film not in ids_peringkat %}<option value="{{ rincian.film.id_film }}" selected>{{ rincian.film.judul }}</option>{% endif %}
+    </select>
+  </form>
+  <p class="rumus">cos(P_u, D) = Σ [ P_u(t) × W(t,D) ] / ( |P_u| × |D| )<br>
+    cos = {{ rincian.dot | angka(6) }} / ( {{ rincian.norma_p | angka(6) }} × {{ rincian.norma_d | angka(6) }} ) = {{ rincian.cosine | angka(6) }}</p>
+  <p><strong>{{ rincian.film.judul }}</strong> memiliki {{ rincian.panjang }} kata dan {{ rincian.baris | length }} kata yang sama dengan profil. Dot product <strong>{{ rincian.dot | angka(6) }}</strong>, norma film <strong>|D| = {{ rincian.norma_d | angka(6) }}</strong>, sehingga <strong>Cosine Similarity = {{ rincian.cosine | angka(6) }}</strong>.
+  {% if sudah_terpakai %}Film ini sudah menjadi bagian profilmu, jadi tidak muncul di daftar rekomendasi.{% endif %}
+  Kata yang bobotnya 0 tidak ditampilkan karena tidak memengaruhi skor.</p>
+  <div class="gulir"><table>
+    <thead><tr><th>Kata</th><th class="angka">TF</th><th class="angka">df</th><th class="angka">IDF</th><th class="angka">W(t,D)</th><th class="angka">P_u(t)</th><th class="angka">P_u(t) × W(t,D)</th></tr></thead>
+    <tbody>
+    {% for b in rincian.baris[:40] %}
+      <tr><td class="mono">{{ b.term }}</td><td class="angka">{{ b.f }}</td><td class="angka">{{ b.df }}</td><td class="angka">{{ b.idf | angka(5) }}</td><td class="angka">{{ b.w | angka(5) }}</td><td class="angka">{{ b.p | angka(5) }}</td><td class="angka">{{ b.kontribusi | angka(6) }}</td></tr>
+    {% else %}
+      <tr><td colspan="7">Tidak ada kata yang sama dengan profil, jadi skornya 0.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if rincian.baris %}<tfoot><tr><td colspan="6">Jumlah (dot product){% if rincian.baris | length > 40 %}, termasuk {{ rincian.baris | length - 40 }} kata lain yang tidak ditampilkan{% endif %}</td><td class="angka">{{ rincian.dot | angka(6) }}</td></tr></tfoot>{% endif %}
+  </table></div>
+  {% else %}
+  <p>Tidak ada film kandidat yang bisa dihitung.</p>
+  {% endif %}
+</section>
+
+<section class="langkah" id="langkah-5">
+  <h2>5. Perankingan</h2>
+  <p class="rumus">Urutkan film yang belum menjadi sumber profil dari cos(P_u, D) terbesar<br>K = {{ k }}</p>
+  <p>Berikut {{ k }} film dengan skor tertinggi.{% if pilihan_k | length > 1 %} Pilih jumlahnya:
+    {% for n in pilihan_k %}<a class="chip {{ 'suka' if n == k }}" href="{{ url_for('hitung', k=n) }}">K = {{ n }}</a> {% endfor %}{% endif %}</p>
+  <div class="gulir"><table>
+    <thead><tr><th class="angka">Peringkat</th><th>Film</th><th>Genre</th><th class="angka">Cosine Similarity</th><th></th></tr></thead>
+    <tbody>
+    {% for f, skor in peringkat %}
+      <tr><td class="angka">{{ loop.index }}</td><td>{{ f.judul }}</td><td>{{ f.genre | daftar | join(", ") }}</td><td class="angka">{{ skor | angka(6) }}</td><td><a href="{{ url_for('hitung', id_film=f.id_film, k=k) }}#langkah-4">Rincian</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

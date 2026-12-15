@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "makro.html" import paginasi with context %}
+{% block judul %}Kelola Data Film | Rekomendasi Film{% endblock %}
+{% block kepala %}{% if sinkron.berjalan %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Data film</h1>
+  <p>{{ total }} film tersimpan di database.</p>
+</section>
+
+<section class="langkah">
+  {% if sinkron.berjalan %}
+  <p class="pesan info">Mengambil data dari TMDB... ({{ sinkron.pesan }})</p>
+  {% else %}
+    {% if sinkron.galat %}<p class="pesan galat">Sinkronisasi gagal: {{ sinkron.galat }}</p>
+    {% elif sinkron.pesan %}<p class="pesan">{{ sinkron.pesan }}</p>{% endif %}
+  <form method="post" action="{{ url_for('admin_sinkron') }}" class="form-baris">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Tahun rilis <input type="number" name="tahun" value="{{ tahun_bawaan }}" min="1900" max="2100"></label>
+    <label>Maksimal halaman <input type="number" name="max_halaman" value="10" min="1" max="500"></label>
+    <label>Target film (0 = tanpa batas) <input type="number" name="target" value="0" min="0"></label>
+    <button class="tombol">Sinkronisasi TMDB</button>
+  </form>
+  {% endif %}
+</section>
+
+<form class="cari" method="get" role="search">
+  <label class="sr" for="q">Cari judul</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Cari judul film">
+  <button class="tombol">Cari</button>
+</form>
+
+<div class="gulir">
+  <table>
+    <thead>
+      <tr>
+        <th class="angka">ID TMDB</th>
+        <th>Judul</th>
+        <th>Genre</th>
+        <th>Negara</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for f in films %}
+      <tr>
+        <td class="angka">{{ f.id_tmdb }}</td>
+        <td><a href="{{ url_for('film_detail', id_film=f.id_film) }}">{{ f.judul }}</a></td>
+        <td>{{ f.genre | daftar | join(", ") }}</td>
+        <td>{{ f.negara | daftar | join(", ") }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_hapus_film', id_film=f.id_film) }}" onsubmit="return confirm('Hapus film ini beserta rating dan riwayatnya?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="tombol kecil tombol-hapus-admin">Hapus</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">Belum ada film.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ paginasi('admin_film', halaman, jumlah_halaman, qs) }}
+{% endblock %}

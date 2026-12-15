@@ -1,0 +1,109 @@
+.latar-onboarding {
+  position: fixed; top: 0; right: 0; width: min(65vw, 760px); height: 420px;
+  z-index: -1; pointer-events: none; overflow: hidden;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; padding: 1rem;
+  opacity: 0.2; filter: blur(4px) saturate(1.1);
+  -webkit-mask-image: radial-gradient(ellipse at 75% 25%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 75% 25%, #000 10%, transparent 72%);
+}
+.latar-onboarding img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; }
+
+.kepala-onboarding {
+  position: sticky; top: 72px; z-index: 15;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 1.25rem 2rem; margin-bottom: 1.5rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  background: rgba(9, 18, 27, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+.kepala-teks h1 { font-family: var(--font-isi); letter-spacing: -0.02em; }
+.kepala-teks p { color: var(--pudar); margin: 0.45rem 0 0; }
+
+.kontrol-onboarding {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+}
+.kontrol-onboarding form { margin: 0; }
+
+.progres-pil {
+  position: relative; overflow: hidden;
+  min-width: 175px; height: 40px; padding: 0 1rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(15, 27, 38, 0.85);
+  border: 1px solid rgba(26, 209, 163, 0.35);
+  border-radius: 999px;
+  font-size: 0.88rem; color: var(--tinta);
+}
+.progres-pil i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, rgba(26, 209, 163, 0.38), rgba(26, 209, 163, 0.72));
+  transition: width 0.25s ease;
+}
+.progres-pil span { position: relative; z-index: 1; }
+.tombol-lanjut {
+  background: linear-gradient(135deg, #27dfb1, #139f7e); color: var(--aksen-tinta);
+  border-radius: 9px; padding: 0.56rem 1.15rem;
+}
+.kontrol-onboarding .tombol.sekunder { border-radius: 9px; padding: 0.54rem 1.05rem; }
+
+.filter-onboarding {
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(12, 22, 32, 0.58);
+  padding: 0.65rem 1rem;
+}
+.filter-onboarding summary {
+  cursor: pointer; font-size: 0.88rem; font-weight: 500; color: var(--pudar); user-select: none;
+}
+.filter-onboarding summary:hover { color: var(--aksen); }
+.isi-filter-onboarding { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.isi-filter-onboarding .cari-lengkap { margin-bottom: 0; }
+.info-hasil { color: var(--pudar); font-size: 0.92rem; margin: 0 0 1rem; }
+.info-hasil strong { color: var(--tinta); }
+
+.grid-lengkap {
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 1.35rem;
+}
+.film-lengkap {
+  background: rgba(13, 24, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 0.7rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.film-lengkap:hover {
+  transform: translateY(-3px);
+  border-color: rgba(26, 209, 163, 0.45);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+.film-lengkap.terpilih-suka {
+  border-color: rgba(26, 209, 163, 0.75);
+  box-shadow: 0 0 22px rgba(26, 209, 163, 0.22);
+}
+.film-lengkap.terpilih-tidak {
+  border-color: rgba(240, 106, 106, 0.55);
+  opacity: 0.85;
+}
+.film-lengkap .poster { border-radius: 10px; border: 0; }
+.film-lengkap .film-teks { padding: 0.1rem; gap: 4px; }
+.film-lengkap .judul-film,
+.film-lengkap .film-teks .meta {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.film-lengkap .pilih-suka { margin-top: 6px; }
+
+@media (max-width: 720px) {
+  .kepala-onboarding { position: static; align-items: flex-start; padding: 0.9rem; }
+  .kontrol-onboarding { width: 100%; }
+  .progres-pil { width: 100%; }
+  .grid-lengkap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "makro.html" import bintang, tombol_kembali, poster_film with context %}
+{% block judul %}{{ f.judul }} | Rekomendasi Film{% endblock %}
+
+{% block latar %}
+{% if f.poster_path %}
+<div class="latar-detail" aria-hidden="true">
+  <img src="{{ f.poster_path | poster }}" alt="">
+</div>
+{% endif %}
+{% endblock %}
+
+{% block isi %}
+{{ tombol_kembali(url_for('admin_beranda' if admin else 'beranda')) }}
+<nav class="jejak" aria-label="Navigasi halaman">
+  <a href="{{ url_for('admin_beranda' if admin else 'beranda') }}">{{ 'Dasbor' if admin else 'Beranda' }}</a>
+  <span>/</span>
+  <span>Detail Film</span>
+  <span>/</span>
+  <span class="jejak-aktif">{{ f.judul }}</span>
+</nav>
+
+<article class="detail-panel">
+  <div class="kolom-poster">
+    {{ poster_film(f, 'besar') }}
+    <div class="meta-poster">
+      <span>Tahun {{ f.tahun_rilis }}</span>
+      <span>{{ (f.genre | daftar)[0] if f.genre else 'Film' }}</span>
+    </div>
+
+    {% if pemeran %}
+    <section class="seksi-pemeran" aria-label="Pemeran film">
+      <div class="kepala-seksi-geser">
+        <h2 class="judul-pemeran">Pemeran</h2>
+        <div class="kontrol-geser">
+          <button type="button" class="tombol-geser" data-geser="-1" aria-label="Geser pemeran ke kiri">&lsaquo;</button>
+          <button type="button" class="tombol-geser" data-geser="1" aria-label="Geser pemeran ke kanan">&rsaquo;</button>
+        </div>
+      </div>
+      <ul class="daftar-pemeran" id="daftar-pemeran">
+        {% for p in pemeran %}
+        <li class="kartu-pemeran">
+          <div class="foto-pemeran">
+            {% if p.foto %}
+            <img src="{{ p.foto }}" alt="{{ p.nama }}" loading="lazy">
+            {% else %}
+            <span class="inisial-pemeran" aria-hidden="true">{{ p.nama[:1] | upper }}</span>
+            {% endif %}
+          </div>
+          <div class="info-pemeran">
+            <strong class="nama-pemeran">{{ p.nama }}</strong>
+            {% if p.peran %}<span class="peran-pemeran">{{ p.peran }}</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="kolom-info">
+    <h1>{{ f.judul }} <span class="tahun-judul">({{ f.tahun_rilis }})</span></h1>
+    <p class="daftar-genre">{% for g in f.genre | daftar %}<span class="chip chip-genre">{{ g }}</span>{% endfor %}</p>
+
+    {% if not admin %}
+    <div class="panel-aksi">
+      <div class="grup-rating">
+        <span class="label-aksi">Beri Rating Anda:</span>
+        {{ bintang(f.id_film, nilai, request.path) }}
+        {% if nilai %}
+        <form method="post" action="{{ url_for('hapus_rating', id_film=f.id_film) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="tombol-teks tautan-kecil">Hapus</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <p class="sinopsis">{{ f.sinopsis }}</p>
+
+    <dl class="atribut-grid">
+      <div><dt>Sutradara</dt><dd>{{ f.sutradara | daftar | join(", ") }}</dd></div>
+      <div><dt>Aktor</dt><dd>{{ f.aktor | daftar | join(", ") }}</dd></div>
+      <div><dt>Negara Produksi</dt><dd>{{ f.negara | daftar | join(", ") }}</dd></div>
+      <div><dt>Tahun Rilis</dt><dd>{{ f.tahun_rilis }}</dd></div>
+    </dl>
+
+    <div class="panel-tonton">
+      <div class="kepala-tonton">
+        <span class="label-tonton">Tempat Nonton &amp; Trailer</span>
+        {% if tempat_nonton.providers %}
+        <span class="sumber-tonton">TMDb &bull; Region ID</span>
+        {% endif %}
+      </div>
+      {% if tempat_nonton.providers %}
+      <div class="daftar-provider">
+        {% for p in tempat_nonton.providers %}
+        <a class="chip-provider" href="{{ tempat_nonton.link }}" target="_blank" rel="noopener noreferrer">
+          {% if p.logo %}<img src="{{ p.logo }}" alt="" class="provider-logo" loading="lazy">{% endif %}
+          <span>{{ p.nama }}</span>
+          <small class="provider-jenis">{{ p.jenis }}</small>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="catatan-tonton">Info platform streaming Indonesia belum tersedia langsung untuk film ini.</p>
+      {% endif %}
+      <div class="aksi-tonton">
+        <a class="tombol kecil sekunder" href="{{ tempat_nonton.link }}" target="_blank" rel="noopener noreferrer">Cek Tempat Nonton (TMDb)</a>
+        <a class="tombol kecil sekunder" href="{{ url_trailer }}" target="_blank" rel="noopener noreferrer">Cari Trailer</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+{% if pemeran %}
+<script>
+(() => {
+  const jalur = document.getElementById("daftar-pemeran");
+  if (!jalur) return;
+  document.querySelectorAll(".tombol-geser").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      jalur.scrollBy({ left: Number(btn.dataset.geser) * 240, behavior: "smooth" });
+    });
+  });
+})();
+</script>
+{% endif %}
+
+{% if serupa %}
+<section class="seksi-serupa">
+  <h2 class="judul-seksi">Film Serupa</h2>
+  <ul class="grid-serupa">
+    {% for s in serupa %}
+    <li class="kartu-serupa">
+      <a href="{{ url_for('film_detail', id_film=s.id_film) }}" class="serupa-thumb">{{ poster_film(s, 'kecil') }}</a>
+      <div class="serupa-teks">
+        <a class="judul-film" href="{{ url_for('film_detail', id_film=s.id_film) }}">{{ s.judul }}</a>
+        <span class="meta">{{ s.tahun_rilis }} &bull; {{ s.genre | daftar | join(", ") }}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

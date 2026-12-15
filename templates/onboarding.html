@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "makro.html" import kartu_lengkap, form_cari, paginasi with context %}
+{% block judul %}Onboarding | Rekomendasi Film{% endblock %}
+
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-onboarding" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="lazy">
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block isi %}
+<section class="kepala-onboarding">
+  <div class="kepala-teks">
+    <h1>Pilih Film Favoritmu</h1>
+    <p>Tandai Suka atau Tidak pada minimal {{ min_onboarding }} film agar sistem mengenal seleramu.</p>
+  </div>
+  <div class="kontrol-onboarding">
+    <div class="progres-pil" role="progressbar" aria-valuemin="0" aria-valuemax="{{ min_onboarding }}" aria-valuenow="{{ [terjawab, min_onboarding] | min }}">
+      <i style="width: {{ [terjawab / min_onboarding * 100, 100] | min }}%"></i>
+      <span><strong>{{ terjawab }} / {{ min_onboarding }}</strong> film dipilih</span>
+    </div>
+    <form method="post" action="{{ url_for('onboarding_lanjut') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="tombol tombol-lanjut" {{ 'disabled' if terjawab < min_onboarding }}>Lanjut ke Beranda</button>
+    </form>
+    {% if not aktif %}
+    <form method="post" action="{{ url_for('onboarding_acak') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="tombol sekunder">Acak Film</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<details class="filter-onboarding" {{ 'open' if aktif }}>
+  <summary>Cari atau filter film spesifik (judul, genre, sutradara, aktor, negara)</summary>
+  <div class="isi-filter-onboarding">
+    {{ form_cari(url_for('onboarding'), kr, daftar_genre, daftar_negara, daftar_tahun) }}
+  </div>
+</details>
+
+{% if aktif %}
+<p class="info-hasil"><strong>{{ total }}</strong> film ditemukan</p>
+{% endif %}
+
+{% if films %}
+<ul class="grid-film grid-lengkap">
+  {% for f in films %}{{ kartu_lengkap(f, pilihan, request.full_path.rstrip('?')) }}{% endfor %}
+</ul>
+{% if aktif %}
+  {{ paginasi('onboarding', halaman, jumlah_halaman, qs) }}
+{% endif %}
+{% elif aktif %}
+<div class="kosong-blok"><h2>Tidak ada film yang cocok</h2><p>Coba kata kunci lain atau kurangi kolom yang diisi.</p></div>
+{% else %}
+<div class="kosong-blok"><h2>Database film masih kosong</h2><p>Minta admin menjalankan sinkronisasi data film dari TMDb terlebih dahulu.</p></div>
+{% endif %}
+{% endblock %}

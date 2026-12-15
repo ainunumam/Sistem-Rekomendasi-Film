@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block judul %}Rekap Evaluasi | Rekomendasi Film{% endblock %}
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Evaluasi &amp; Rekap Precision@{{ k }}</h1>
+  <p>Pilih pengguna uji untuk mengevaluasi {{ k }} rekomendasi teratasnya, input rating 1&ndash;5 (relevan &ge; {{ batas_suka }}), lalu simpan hasil Precision@{{ k }}.</p>
+</section>
+
+<section class="langkah">
+  <h2>Uji Evaluasi Pengguna (K = {{ k }})</h2>
+  <form method="get" action="{{ url_for('admin_evaluasi') }}" class="form-baris">
+    <label>Pilih pengguna uji
+      <select name="pengguna" required>
+        <option value="">-- Pilih pengguna --</option>
+        {% for p in pengguna_uji %}
+        <option value="{{ p.id_pengguna }}" {{ 'selected' if pengguna_dipilih and pengguna_dipilih.id_pengguna == p.id_pengguna }}>
+          {{ p.nama }} ({{ p.email }})
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="tombol">Muat Rekomendasi</button>
+  </form>
+
+  {% if pengguna_dipilih and sudah_dievaluasi %}
+  <p class="pesan info" style="margin-bottom: 0;">
+    <span>Pengguna <strong>{{ pengguna_dipilih.nama }}</strong> sudah dievaluasi. Daftar di bawah adalah daftar rekomendasi tersimpan saat dinilai (tidak dihitung ulang). Jika ingin mengulang pengujian, hapus dulu data evaluasi lamanya di tabel Rincian Pengujian.</span>
+  </p>
+  {% elif pengguna_dipilih and uji_kosong %}
+  <div class="kosong-blok">
+    <p>Pengguna <strong>{{ pengguna_dipilih.nama }}</strong> belum memiliki profil rekomendasi yang bisa dievaluasi.</p>
+  </div>
+  {% elif pengguna_dipilih and uji_aktif %}
+  <p class="sub-admin" style="margin-bottom: 0.75rem;">
+    Menilai {{ k }} rekomendasi teratas untuk <strong>{{ pengguna_dipilih.nama }}</strong>. Film dianggap <strong>relevan</strong> jika rating &ge; {{ batas_suka }}.
+  </p>
+  <form method="post" action="{{ url_for('admin_evaluasi_hitung') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="id_evaluasi" value="{{ uji_aktif.id_evaluasi }}">
+    <div class="gulir">
+      <table>
+        <thead>
+          <tr>
+            <th class="angka">No.</th>
+            <th>Film Rekomendasi</th>
+            <th class="angka">Cosine Similarity</th>
+            <th>Rating (1&ndash;5)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in uji_detail %}
+          <tr>
+            <td class="angka">{{ loop.index }}</td>
+            <td class="bungkus">
+              <a href="{{ url_for('film_detail', id_film=d.id_film) }}">{{ d.judul }}</a>
+              {% if d.film %}<span class="meta">{{ d.film.tahun_rilis }} &bull; {{ d.film.genre | daftar | join(", ") }}</span>{% endif %}
+            </td>
+            <td class="angka">{{ d.skor | angka(6) }}</td>
+            <td>
+              <select name="rating_{{ d.id_film }}" required>
+                <option value="">-- Pilih --</option>
+                {% for r in (5, 4, 3, 2, 1) %}
+                <option value="{{ r }}" {{ 'selected' if d.rating == r }}>{{ r }} ★ {{ '(Relevan)' if r >= batas_suka else '(Tidak)' }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="baris-tombol" style="margin-top: 1rem;">
+      <button class="tombol">Hitung &amp; Simpan Precision@{{ k }}</button>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('admin_evaluasi_baru') }}" style="margin-top: 0.65rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="id_pengguna" value="{{ pengguna_dipilih.id_pengguna }}">
+    <button class="tombol kecil sekunder">Muat Ulang Daftar Rekomendasi</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if hasil_lihat %}
+<section class="langkah">
+  <h2>Rincian Hasil: {{ hasil_lihat.nama }} (Precision@{{ hasil_lihat.k }})</h2>
+  <p class="rumus">Precision@{{ hasil_lihat.k }} = {{ hasil_lihat.jumlah_relevan }} / {{ hasil_lihat.k }} = {{ hasil_lihat.nilai_precision | float | angka(2) }} ({{ (hasil_lihat.nilai_precision | float * 100) | round(0) | int }}%)</p>
+  <div class="gulir">
+    <table>
+      <thead><tr><th class="angka">No.</th><th>Film</th><th class="angka">Cosine Similarity</th><th class="angka">Rating</th><th>Relevan</th></tr></thead>
+      <tbody>
+        {% for d in hasil_detail %}
+        <tr><td class="angka">{{ loop.index }}</td><td>{{ d.judul }}</td><td class="angka">{{ d.skor | angka(6) }}</td><td class="angka">{{ d.rating }}</td><td>{{ 'Ya' if d.relevan else 'Tidak' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if baris %}
+<section class="langkah">
+  <h2>Rata-rata</h2>
+  <p class="rumus">Rata-rata Precision@K = Σ Precision@K tiap penguji / jumlah penguji</p>
+  <div class="gulir"><table>
+    <thead><tr><th class="angka">K</th><th class="angka">Jumlah penguji</th><th class="angka">Rata-rata Precision@K</th></tr></thead>
+    <tbody>{% for r in ringkasan %}<tr><td class="angka">{{ r.k }}</td><td class="angka">{{ r.n }}</td><td class="angka">{{ r.rata | angka(4) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="langkah">
+  <h2>Rincian Pengujian</h2>
+  <div class="gulir"><table>
+    <thead><tr><th>Pengguna</th><th class="angka">K</th><th class="angka">Relevan</th><th class="angka">Precision@K</th><th>Waktu</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% for b in baris %}
+      <tr>
+        <td>{{ b.nama }}</td>
+        <td class="angka">{{ b.k }}</td>
+        <td class="angka">{{ b.jumlah_relevan }}</td>
+        <td class="angka">{{ b.nilai_precision | float | angka(4) }}</td>
+        <td>{{ b.tanggal.strftime('%d-%m-%Y %H:%M') }}</td>
+        <td>
+          <div class="baris-tombol">
+            <a class="tombol kecil sekunder" href="{{ url_for('admin_evaluasi', lihat=b.id_evaluasi) }}">Detail</a>
+            <form method="post" action="{{ url_for('admin_evaluasi_hapus', id_evaluasi=b.id_evaluasi) }}" onsubmit="return confirm('Hapus hasil evaluasi ini?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="tombol kecil tombol-hapus-admin">Hapus</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% else %}
+<div class="kosong-blok"><h2>Belum ada hasil evaluasi</h2><p>Pilih pengguna uji di atas untuk memulai pengujian Precision@{{ k }}.</p></div>
+{% endif %}
+{% endblock %}

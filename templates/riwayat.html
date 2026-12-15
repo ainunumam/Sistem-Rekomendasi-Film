@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "makro.html" import poster_film, paginasi with context %}
+{% block judul %}Riwayat | Rekomendasi Film{% endblock %}
+
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-riwayat" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="lazy">
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Riwayat Tontonan Anda</h1>
+  <p>Daftar film yang pernah Anda buka beserta rating bintang yang telah Anda berikan.</p>
+</section>
+
+{% if films %}
+<p class="info-riwayat">Total: <strong>{{ total }}</strong> film dalam riwayat</p>
+
+<ol class="daftar-riwayat">
+  {% for f in films %}
+  <li class="baris-riwayat">
+    <span class="urut-riwayat">{{ (halaman - 1) * per + loop.index }}</span>
+    <a class="thumb-riwayat" href="{{ url_for('film_detail', id_film=f.id_film) }}">{{ poster_film(f, 'kecil') }}</a>
+    <div class="info-film">
+      <a class="judul-film" href="{{ url_for('film_detail', id_film=f.id_film) }}">{{ f.judul }}</a>
+      <span class="meta">{{ f.tahun_rilis }} &bull; {{ f.genre | daftar | join(", ") }}</span>
+      <span class="waktu-akses">Diakses {{ f.waktu_akses.strftime('%d-%m-%Y %H:%M') }}</span>
+    </div>
+    <div class="nilai-riwayat">
+      {% if f.nilai_rating %}
+      <span class="label-rating">Rating Anda:</span>
+      <span class="bintang-statis" aria-label="Rating {{ f.nilai_rating }} dari 5">
+        {% for i in range(1, 6) %}<span class="{{ 'aktif' if i <= f.nilai_rating }}">★</span>{% endfor %}
+      </span>
+      {% else %}
+      <span class="label-rating belum-dinilai">Belum dinilai</span>
+      {% endif %}
+    </div>
+    <div class="aksi-riwayat">
+      <a class="tombol kecil tombol-detail" href="{{ url_for('film_detail', id_film=f.id_film) }}">Buka Detail</a>
+      <form method="post" action="{{ url_for('hapus_riwayat', id_film=f.id_film) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <button class="tombol kecil tombol-hapus">Hapus</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+
+{{ paginasi('riwayat', halaman, jumlah_halaman) }}
+{% else %}
+<div class="kosong-blok">
+  <h2>Riwayat masih kosong</h2>
+  <p>Buka detail beberapa film dari <a href="{{ url_for('cari') }}">Cari Film</a> atau <a href="{{ url_for('beranda') }}">Beranda</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

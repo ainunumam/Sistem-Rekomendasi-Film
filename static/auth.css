@@ -1,0 +1,80 @@
+.latar-poster {
+  position: fixed; inset: 0; z-index: -2;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; padding: 1rem;
+  overflow: hidden; pointer-events: none;
+  filter: blur(4px) brightness(0.45) saturate(1.05);
+  transform: scale(1.04);
+}
+.latar-poster img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px;
+}
+.selubung-latar {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(12, 34, 42, 0.35), rgba(5, 10, 16, 0.86) 72%),
+    linear-gradient(180deg, rgba(6, 12, 18, 0.55) 0%, rgba(5, 10, 15, 0.78) 100%);
+}
+
+main.pusat-auth {
+  min-height: calc(100vh - 68px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-top: 2rem; padding-bottom: 3rem;
+}
+main.pusat-auth .pesan { width: 100%; max-width: 420px; }
+
+.form-sempit {
+  width: 100%; max-width: 420px;
+  background: rgba(15, 24, 34, 0.74);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 2.25rem 2rem 2rem;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 7px rgba(255, 255, 255, 0.03);
+}
+
+.kepala-auth { text-align: center; margin-bottom: 1.5rem; }
+.kepala-auth h1 { font-family: var(--font-isi); font-size: 1.95rem; font-weight: 700; letter-spacing: -0.02em; }
+.kepala-auth p { color: var(--pudar); font-size: 0.92rem; line-height: 1.5; margin: 0.5rem auto 0; max-width: 32ch; }
+
+.form-sempit form { display: flex; flex-direction: column; gap: 1.05rem; }
+.form-sempit label { display: flex; flex-direction: column; gap: 0.4rem; font-weight: 500; font-size: 0.88rem; color: #cbd6df; }
+.form-sempit input {
+  width: 100%; padding: 0.7rem 0.9rem; border-radius: 9px;
+  background: rgba(17, 27, 40, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.form-sempit input[type="email"],
+.form-sempit input:focus {
+  border-color: rgba(26, 209, 163, 0.55);
+}
+
+.aksi-auth { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
+.aksi-auth .tombol {
+  width: 100%; text-align: center; padding: 0.72rem 1rem; border-radius: 9px; font-weight: 600;
+  background: linear-gradient(135deg, #1ad1a3, #0fa583); color: #ffffff;
+}
+.aksi-auth .tombol:hover { background: linear-gradient(135deg, #27dfaf, #13b893); color: #ffffff; }
+.aksi-auth .tombol.sekunder {
+  background: rgba(14, 30, 34, 0.55);
+  border: 1px solid rgba(26, 209, 163, 0.45);
+  color: #2ce0b3;
+}
+.aksi-auth .tombol.sekunder:hover {
+  background: rgba(26, 209, 163, 0.12);
+  border-color: var(--aksen);
+  color: #7ff7d8;
+}
+
+.catatan { color: var(--pudar); font-size: 0.88rem; margin: 1.25rem 0 0; text-align: center; }
+
+@media (max-width: 900px) {
+  .latar-poster { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 540px) {
+  .latar-poster { grid-template-columns: repeat(3, 1fr); }
+  .form-sempit { padding: 1.75rem 1.35rem 1.6rem; }
+}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block judul %}{{ kode }} — {{ judul }} | Rekomendasi Film{% endblock %}
+{% block isi %}
+<section class="galat-panel">
+  <span class="galat-kode">{{ kode }}</span>
+  <h1>{{ judul }}</h1>
+  <p>{{ keterangan }}</p>
+  {% if detail and detail != keterangan %}<p class="meta">{{ detail }}</p>{% endif %}
+  <div class="baris-tombol galat-aksi">
+    {% if pengguna and pengguna.peran == 'admin' %}
+    <a class="tombol" href="{{ url_for('admin_beranda') }}">Kembali ke Dasbor</a>
+    {% elif pengguna %}
+    <a class="tombol" href="{{ url_for('beranda') }}">Kembali ke Beranda</a>
+    {% else %}
+    <a class="tombol" href="{{ url_for('masuk') }}">Ke Halaman Masuk</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

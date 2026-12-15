@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}Rekomendasi Film{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% set css_peta = {
+    'masuk': 'auth.css',
+    'daftar_akun': 'auth.css',
+    'beranda': 'beranda.css',
+    'cari': 'cari.css',
+    'film_detail': 'film.css',
+    'onboarding': 'onboarding.css',
+    'riwayat': 'riwayat.css',
+    'hitung': 'hitung.css',
+    'evaluasi': 'hitung.css',
+    'admin_beranda': 'admin_beranda.css',
+    'admin_film': 'admin_beranda.css',
+    'admin_pengguna': 'admin_beranda.css',
+    'admin_evaluasi': 'admin_beranda.css',
+  } %}
+  {% if request.endpoint in css_peta %}
+  <link rel="stylesheet" href="{{ url_for('static', filename=css_peta[request.endpoint]) }}">
+  {% endif %}
+  {% block kepala %}{% endblock %}
+</head>
+<body>
+{% set halaman_auth = request.endpoint in ('masuk', 'daftar_akun') %}
+{% set sembunyi_nav = halaman_auth or request.endpoint == 'profil' %}
+<header class="bilah">
+  <a class="merek" href="{{ url_for('masuk') if halaman_auth else url_for('beranda') }}">Rekomendasi Film</a>
+  <nav aria-label="Menu utama">
+    {% if not sembunyi_nav and pengguna and pengguna.peran == 'pengguna' and pengguna.onboarding_selesai %}
+    <a href="{{ url_for('beranda') }}" {% if request.endpoint == 'beranda' %}aria-current="page"{% endif %}>Beranda</a>
+    <a href="{{ url_for('cari') }}" {% if request.endpoint == 'cari' %}aria-current="page"{% endif %}>Cari Film</a>
+    <a href="{{ url_for('riwayat') }}" {% if request.endpoint == 'riwayat' %}aria-current="page"{% endif %}>Riwayat</a>
+    {% elif not sembunyi_nav and pengguna and pengguna.peran == 'admin' %}
+    <a href="{{ url_for('admin_beranda') }}" {% if request.endpoint == 'admin_beranda' %}aria-current="page"{% endif %}>Dasbor</a>
+    <a href="{{ url_for('admin_film') }}" {% if request.endpoint == 'admin_film' %}aria-current="page"{% endif %}>Kelola Film</a>
+    <a href="{{ url_for('admin_pengguna') }}" {% if request.endpoint == 'admin_pengguna' %}aria-current="page"{% endif %}>Kelola Pengguna</a>
+    <a href="{{ url_for('admin_evaluasi') }}" {% if request.endpoint == 'admin_evaluasi' %}aria-current="page"{% endif %}>Rekap Evaluasi</a>
+    {% endif %}
+  </nav>
+  <div class="akun">
+    {% if pengguna and not halaman_auth %}
+    <a class="avatar-nav" href="{{ url_for('profil') }}" title="{{ pengguna.nama }}{% if pengguna.peran == 'admin' %} (admin){% endif %}" aria-label="Profil {{ pengguna.nama }}" {% if request.endpoint == 'profil' %}aria-current="page"{% endif %}>
+      {% if pengguna.foto_profil %}
+      <img src="{{ url_for('static', filename='uploads/profil/' + pengguna.foto_profil) }}" alt="{{ pengguna.nama }}">
+      {% else %}
+      <span>{{ pengguna.nama[:1] | upper }}</span>
+      {% endif %}
+    </a>
+    <form method="post" action="{{ url_for('keluar') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="tombol-keluar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Keluar</span>
+      </button>
+    </form>
+    {% else %}
+    <a href="{{ url_for('tentang') }}">Tentang</a>
+    <a href="{{ url_for('masuk') }}">Masuk</a>
+    <a class="tombol kecil sekunder" href="{{ url_for('daftar_akun') }}">Daftar</a>
+    {% endif %}
+  </div>
+</header>
+{% block latar %}{% endblock %}
+<main{% if halaman_auth %} class="pusat-auth"{% endif %}>
+  {% with pesan = get_flashed_messages(with_categories=true) %}
+  {% for kategori, isi in pesan %}
+  <div class="pesan {{ kategori }}" role="status">
+    <span>{{ isi }}</span>
+    <button type="button" class="tutup-pesan" onclick="this.parentElement.remove()" aria-label="Tutup pesan">&times;</button>
+  </div>
+  {% endfor %}
+  {% endwith %}
+  {% block isi %}{% endblock %}
+</main>
+{% if not halaman_auth %}
+<footer class="kaki">
+  <div class="kaki-isi">
+    <div class="kaki-merek">
+      <strong>Rekomendasi Film</strong>
+      <p>Sistem rekomendasi film berbasis Content-Based Filtering (TF-IDF &amp; Cosine Similarity).</p>
+    </div>
+    <div class="kaki-tautan">
+      <h3>Navigasi</h3>
+      <ul>
+        {% if pengguna and pengguna.peran == 'pengguna' and pengguna.onboarding_selesai %}
+        <li><a href="{{ url_for('beranda') }}">Beranda</a></li>
+        <li><a href="{{ url_for('cari') }}">Cari Film</a></li>
+        <li><a href="{{ url_for('riwayat') }}">Riwayat</a></li>
+        <li><a href="{{ url_for('hitung') }}">Perhitungan</a></li>
+        {% elif pengguna and pengguna.peran == 'admin' %}
+        <li><a href="{{ url_for('admin_beranda') }}">Dasbor</a></li>
+        <li><a href="{{ url_for('admin_film') }}">Kelola Film</a></li>
+        <li><a href="{{ url_for('admin_pengguna') }}">Kelola Pengguna</a></li>
+        <li><a href="{{ url_for('admin_evaluasi') }}">Rekap Evaluasi</a></li>
+        {% else %}
+        <li><a href="{{ url_for('masuk') }}">Masuk</a></li>
+        <li><a href="{{ url_for('daftar_akun') }}">Daftar</a></li>
+        {% endif %}
+        {% if pengguna %}
+        <li><a href="{{ url_for('profil') }}">Profil</a></li>
+        <li><a href="{{ url_for('pengaturan') }}">Pengaturan</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('tentang') }}">Tentang Website</a></li>
+      </ul>
+    </div>
+    <div class="kaki-sumber">
+      <h3>Sumber Data</h3>
+      <p>Katalog dan poster film bersumber dari TMDb API. Produk ini menggunakan TMDb API tetapi tidak didukung atau disertifikasi oleh TMDb.</p>
+      <span class="kaki-tahun">Tugas Akhir &bull; 2026</span>
+    </div>
+  </div>
+</footer>
+{% endif %}
+<script>
+(() => {
+  const btn = document.querySelector(".tombol-kembali");
+  if (!btn) return;
+  const kunci = "asal:" + location.pathname;
+  if (document.referrer) {
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin && ref.pathname !== location.pathname) {
+        sessionStorage.setItem(kunci, ref.href);
+      }
+    } catch (_) {}
+  }
+  const asal = sessionStorage.getItem(kunci);
+  if (asal) btn.setAttribute("href", asal);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block judul %}Kelola Data Pengguna | Rekomendasi Film{% endblock %}
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Data Pengguna</h1>
+  <p>Ringkasan aktivitas pengguna uji: pilihan onboarding, preferensi Suka/Tidak dari Detail Film, rating bintang, dan riwayat tontonan.</p>
+</section>
+<div class="gulir">
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Terdaftar</th>
+        <th class="angka">Onboarding</th>
+        <th class="angka">Suka (Detail)</th>
+        <th class="angka">Tidak (Detail)</th>
+        <th class="angka">Rating</th>
+        <th class="angka">Riwayat</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for b in baris if b.peran == 'pengguna' %}
+      <tr>
+        <td>{{ b.nama }}</td>
+        <td>{{ b.email }}</td>
+        <td><span class="chip {{ 'suka' if b.onboarding_selesai }}">{{ 'Aktif' if b.onboarding_selesai else 'Onboarding' }}</span></td>
+        <td>{{ b.tanggal_daftar.strftime('%d-%m-%Y') }}</td>
+        <td class="angka">{{ b.jumlah_onboarding }}</td>
+        <td class="angka">{{ b.jumlah_suka }}</td>
+        <td class="angka">{{ b.jumlah_tidak }}</td>
+        <td class="angka">{{ b.jumlah_rating }}</td>
+        <td class="angka">{{ b.jumlah_riwayat }}</td>
+        <td>
+          <div class="baris-tombol">
+            <a class="tombol kecil sekunder" href="{{ url_for('admin_pengguna', pengguna=b.id_pengguna) }}#data-onboarding">Onboarding</a>
+            <form method="post" action="{{ url_for('admin_hapus_pengguna', id_pengguna=b.id_pengguna) }}" onsubmit="return confirm('Hapus pengguna ini beserta seluruh datanya?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="tombol kecil tombol-hapus-admin">Hapus</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10">Belum ada data pengguna.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="bagian" id="data-onboarding">
+  <div class="kepala-seksi-admin">
+    <div>
+      <h2>Data Pilihan Onboarding</h2>
+      {% if pengguna_dipilih %}
+      <p class="sub-admin">Menampilkan pilihan film saat onboarding untuk <strong>{{ pengguna_dipilih.nama }}</strong> ({{ pengguna_dipilih.email }}).</p>
+      {% else %}
+      <p class="sub-admin">Daftar film yang dipilih pengguna (Suka / Tidak) saat tahap onboarding.</p>
+      {% endif %}
+    </div>
+    {% if pengguna_dipilih %}
+    <div class="baris-tombol">
+      <a class="tombol kecil sekunder" href="{{ url_for('admin_pengguna') }}#data-onboarding">Tampilkan Semua</a>
+      {% if data_onboarding %}
+      <form method="post" action="{{ url_for('admin_hapus_onboarding_semua', id_pengguna=pengguna_dipilih.id_pengguna) }}" onsubmit="return confirm('Hapus semua pilihan onboarding pengguna ini? Pengguna harus mengisi onboarding ulang.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="filter_pengguna" value="{{ id_filter }}">
+        <button class="tombol kecil tombol-hapus-admin">Hapus Semua Onboarding</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="gulir">
+    <table>
+      <thead>
+        <tr>
+          <th>Pengguna</th>
+          <th>Film</th>
+          <th>Pilihan</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for o in data_onboarding %}
+        <tr>
+          <td>
+            <a href="{{ url_for('admin_pengguna', pengguna=o.id_pengguna) }}#data-onboarding">{{ o.nama_pengguna }}</a>
+          </td>
+          <td class="bungkus">
+            <a href="{{ url_for('film_detail', id_film=o.id_film) }}">{{ o.judul }}</a>
+            <span class="meta">{{ o.tahun_rilis }} &bull; {{ o.genre | daftar | join(", ") }}</span>
+          </td>
+          <td><span class="chip {{ 'suka' if o.suka else 'tidak' }}">{{ 'Suka' if o.suka else 'Tidak' }}</span></td>
+          <td>{{ o.tanggal.strftime('%d-%m-%Y %H:%M') }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_hapus_onboarding_item', id_pengguna=o.id_pengguna, id_film=o.id_film) }}" onsubmit="return confirm('Hapus pilihan onboarding film ini?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              {% if id_filter %}<input type="hidden" name="filter_pengguna" value="{{ id_filter }}">{% endif %}
+              <button class="tombol kecil tombol-hapus-admin">Hapus</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">Belum ada data pilihan onboarding.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

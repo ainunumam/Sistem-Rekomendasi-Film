@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "makro.html" import tombol_kembali %}
+{% block judul %}Pengaturan | Rekomendasi Film{% endblock %}
+
+{% block isi %}
+{{ tombol_kembali(url_for('profil')) }}
+<section class="kepala-halaman">
+  <h1>Pengaturan</h1>
+  <p>Kelola keamanan kata sandi dan preferensi akunmu.</p>
+</section>
+
+<div class="profil-grid">
+  <section class="profil-kartu">
+    <h2>Ganti Kata Sandi</h2>
+    <form method="post" class="profil-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="aksi" value="sandi">
+      <label>Kata sandi lama
+        <input type="password" name="sandi_lama" required autocomplete="current-password">
+      </label>
+      <label>Kata sandi baru (minimal 8 karakter)
+        <input type="password" name="sandi_baru" required minlength="8" autocomplete="new-password">
+      </label>
+      <label>Ulangi kata sandi baru
+        <input type="password" name="sandi_ulang" required minlength="8" autocomplete="new-password">
+      </label>
+      <button class="tombol">Simpan Kata Sandi</button>
+    </form>
+  </section>
+
+  {% if akun.peran == 'pengguna' %}
+  <section class="profil-kartu">
+    <h2>Preferensi Rekomendasi</h2>
+    <p class="catatan-foto" style="margin-bottom: 1rem;">Atur ulang film awal jika selera tontonanmu berubah, atau bersihkan riwayat tontonan untuk memperbarui profil rekomendasimu.</p>
+    <div class="profil-form">
+      <form method="post" onsubmit="return confirm('Atur ulang onboarding dan pilih ulang minimal 5 film awal?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="aksi" value="ulang_onboarding">
+        <button class="tombol sekunder">Atur Ulang Onboarding</button>
+      </form>
+      <form method="post" onsubmit="return confirm('Hapus seluruh riwayat tontonan dari akun ini?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="aksi" value="hapus_riwayat">
+        <button class="tombol sekunder">Bersihkan Riwayat Tontonan</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="profil-kartu {% if akun.peran == 'pengguna' %}profil-foto-kartu{% endif %}">
+    <h2>Sesi &amp; Tautan Cepat</h2>
+    <dl class="profil-info" style="margin-bottom: 1.1rem;">
+      <div><dt>Email Terdaftar</dt><dd>{{ akun.email }}</dd></div>
+      <div><dt>Status Akun</dt><dd>{{ 'Administrator' if akun.peran == 'admin' else 'Pengguna Aktif' }}</dd></div>
+    </dl>
+    <div class="baris-tombol">
+      <a class="tombol kecil sekunder" href="{{ url_for('profil') }}">Kembali ke Profil</a>
+      <a class="tombol kecil sekunder" href="{{ url_for('tentang') }}">Tentang Website</a>
+      <form method="post" action="{{ url_for('keluar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="tombol kecil sekunder">Keluar Akun</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

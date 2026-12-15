@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block judul %}Buat Akun | Rekomendasi Film{% endblock %}
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-poster" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="eager">
+  {% endfor %}
+</div>
+{% endif %}
+<div class="selubung-latar" aria-hidden="true"></div>
+{% endblock %}
+{% block isi %}
+<section class="form-sempit">
+  <div class="kepala-auth">
+    <h1>Buat akun</h1>
+    <p>Daftar untuk mulai menyusun profil dan mendapatkan rekomendasi film.</p>
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Nama <input name="nama" required maxlength="100" autocomplete="name" placeholder="Nama pengguna"></label>
+    <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+    <label>Kata sandi (minimal 8 karakter) <input type="password" name="sandi" required minlength="8" autocomplete="new-password" placeholder="••••••••"></label>
+    <label>Konfirmasi kata sandi <input type="password" name="sandi_ulang" required minlength="8" autocomplete="new-password" placeholder="••••••••"></label>
+    <div class="aksi-auth">
+      <button class="tombol">Daftar</button>
+    </div>
+  </form>
+  <p class="catatan">Sudah punya akun? <a href="{{ url_for('masuk') }}">Masuk</a></p>
+</section>
+{% endblock %}

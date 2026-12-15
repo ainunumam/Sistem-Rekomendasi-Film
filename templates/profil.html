@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% from "makro.html" import tombol_kembali, poster_film with context %}
+{% block judul %}Profil | Rekomendasi Film{% endblock %}
+
+{% block isi %}
+{{ tombol_kembali(url_for('admin_beranda' if akun.peran == 'admin' else 'beranda')) }}
+<section class="kepala-halaman kepala-profil">
+  <div>
+    <h1>Profil Akun</h1>
+    <p>Kelola informasi akun dan lihat ringkasan aktivitas preferensi filmmu.</p>
+  </div>
+  <a class="tombol-gear" href="{{ url_for('pengaturan') }}" title="Pengaturan" aria-label="Pengaturan">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.01 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </a>
+</section>
+
+<div class="profil-grid">
+  <section class="profil-kartu profil-foto-kartu">
+    <h2>Foto Profil</h2>
+    <div class="profil-foto-baris">
+      <div class="avatar-besar">
+        {% if akun.foto_profil %}
+        <img src="{{ url_for('static', filename='uploads/profil/' + akun.foto_profil) }}" alt="Foto profil {{ akun.nama }}">
+        {% else %}
+        <span>{{ akun.nama[:1] | upper }}</span>
+        {% endif %}
+      </div>
+      <div class="profil-foto-aksi">
+        <form method="post" enctype="multipart/form-data" class="profil-foto-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="aksi" value="foto">
+          <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" required>
+          <div class="baris-tombol">
+            <button class="tombol kecil">Unggah Foto</button>
+          </div>
+        </form>
+        {% if akun.foto_profil %}
+        <form method="post" style="margin-top: 0.5rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="aksi" value="hapus_foto">
+          <button class="tombol-teks tautan-kecil">Hapus foto</button>
+        </form>
+        {% endif %}
+        <p class="catatan-foto">Format JPG, PNG, atau WebP (maks. 2 MB).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="profil-kartu">
+    <h2>Informasi Akun</h2>
+    <dl class="profil-info">
+      <div><dt>Nama</dt><dd>{{ akun.nama }}</dd></div>
+      <div><dt>Email</dt><dd>{{ akun.email }}</dd></div>
+      <div><dt>Peran</dt><dd>{{ 'Administrator' if akun.peran == 'admin' else 'Pengguna' }}</dd></div>
+      {% if akun.tanggal_daftar %}
+      <div><dt>Bergabung</dt><dd>{{ akun.tanggal_daftar.strftime('%d-%m-%Y') }}</dd></div>
+      {% endif %}
+    </dl>
+    <div class="baris-tombol" style="margin-top: 1.15rem;">
+      {% if akun.peran == 'pengguna' and akun.onboarding_selesai %}
+      <a class="tombol kecil sekunder" href="{{ url_for('riwayat') }}">Riwayat</a>
+      <a class="tombol kecil sekunder" href="{{ url_for('hitung') }}">Perhitungan</a>
+      {% elif akun.peran == 'admin' %}
+      <a class="tombol kecil sekunder" href="{{ url_for('admin_beranda') }}">Ke Dasbor Admin</a>
+      {% else %}
+      <a class="tombol kecil sekunder" href="{{ url_for('onboarding') }}">Lanjutkan Onboarding</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if ringkas %}
+  <section class="profil-kartu">
+    <h2>Ringkasan Aktivitas</h2>
+    <div class="profil-stat">
+      <a class="stat-tautan {{ 'aktif' if lihat == 'suka' }}" href="{{ url_for('profil', lihat='suka') }}#daftar-aktivitas">
+        <strong>{{ ringkas.suka }}</strong><span>Film Disukai</span>
+      </a>
+      <a class="stat-tautan {{ 'aktif' if lihat == 'tidak' }}" href="{{ url_for('profil', lihat='tidak') }}#daftar-aktivitas">
+        <strong>{{ ringkas.tidak }}</strong><span>Tidak Disukai</span>
+      </a>
+      <a class="stat-tautan {{ 'aktif' if lihat == 'rating' }}" href="{{ url_for('profil', lihat='rating') }}#daftar-aktivitas">
+        <strong>{{ ringkas.rating }}</strong><span>Film Dirating</span>
+      </a>
+      <a class="stat-tautan {{ 'aktif' if lihat == 'riwayat' }}" href="{{ url_for('profil', lihat='riwayat') }}#daftar-aktivitas">
+        <strong>{{ ringkas.riwayat }}</strong><span>Riwayat Tonton</span>
+      </a>
+      <a class="stat-tautan stat-lebar {{ 'aktif' if lihat == 'onboarding' }}" href="{{ url_for('profil', lihat='onboarding') }}#daftar-aktivitas">
+        <strong>{{ ringkas.onboarding }}</strong><span>Pilihan Onboarding</span>
+      </a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="profil-kartu">
+    <h2>Ubah Nama</h2>
+    <form method="post" class="profil-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="aksi" value="nama">
+      <label>Nama lengkap
+        <input type="text" name="nama" value="{{ akun.nama }}" required maxlength="100">
+      </label>
+      <button class="tombol">Simpan Nama</button>
+    </form>
+  </section>
+</div>
+
+{% if ringkas %}
+{% set judul_tab = {
+  'suka': 'Film Disukai',
+  'tidak': 'Film Tidak Disukai',
+  'rating': 'Film yang Dirating',
+  'riwayat': 'Riwayat Tontonan',
+  'onboarding': 'Data Pilihan Onboarding'
+} %}
+<section class="profil-kartu profil-aktivitas" id="daftar-aktivitas">
+  <div class="kepala-aktivitas">
+    <div>
+      <h2>{{ judul_tab[lihat] }}</h2>
+      <p class="catatan-foto">
+        {% if lihat == 'onboarding' %}
+        Film yang kamu pilih saat onboarding. Ubah pilihan Suka/Tidak atau pilih ulang semua jika seleramu berubah.
+        {% else %}
+        Klik judul film untuk membuka detail, atau kelola langsung dari daftar di bawah.
+        {% endif %}
+      </p>
+    </div>
+    {% if lihat == 'onboarding' %}
+    <form method="post" onsubmit="return confirm('Pilih ulang semua film onboarding? Kamu akan diarahkan ke halaman onboarding.')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="aksi" value="ulang_onboarding">
+      <button class="tombol kecil">Perbarui Semua Onboarding</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if daftar_aktivitas %}
+  <ul class="daftar-aktivitas">
+    {% for item in daftar_aktivitas %}
+    <li class="baris-aktivitas">
+      <a href="{{ url_for('film_detail', id_film=item.id_film) }}" class="thumb-aktivitas">{{ poster_film(item, 'kecil') }}</a>
+      <div class="info-aktivitas">
+        <a class="judul-film" href="{{ url_for('film_detail', id_film=item.id_film) }}">{{ item.judul }}</a>
+        <span class="meta">{{ item.tahun_rilis }} &bull; {{ item.genre | daftar | join(", ") }}</span>
+        {% if lihat == 'rating' %}
+        <span class="meta-aktivitas">Rating: <strong class="bintang-teks">{{ item.nilai_rating }} / 5 ★</strong></span>
+        {% elif lihat in ('suka', 'tidak', 'onboarding') %}
+        <span class="chip {{ 'suka' if item.suka else 'tidak' }}">{{ 'Suka' if item.suka else 'Tidak' }}</span>
+        {% elif lihat == 'riwayat' and item.waktu %}
+        <span class="meta-aktivitas">Dilihat {{ item.waktu.strftime('%d-%m-%Y %H:%M') }}</span>
+        {% endif %}
+      </div>
+      <div class="aksi-aktivitas">
+        {% if lihat in ('suka', 'tidak', 'onboarding') %}
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="aksi" value="ubah_onboarding">
+          <input type="hidden" name="id_film" value="{{ item.id_film }}">
+          <input type="hidden" name="lihat" value="{{ lihat }}">
+          <input type="hidden" name="pilihan" value="{{ 'tidak' if item.suka else 'suka' }}">
+          <button class="tombol kecil sekunder">{{ 'Ubah ke Tidak' if item.suka else 'Ubah ke Suka' }}</button>
+        </form>
+        <form method="post" onsubmit="return confirm('Hapus film ini dari daftar?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="aksi" value="ubah_onboarding">
+          <input type="hidden" name="id_film" value="{{ item.id_film }}">
+          <input type="hidden" name="lihat" value="{{ lihat }}">
+          <input type="hidden" name="pilihan" value="hapus">
+          <button class="tombol-teks tautan-kecil">Hapus</button>
+        </form>
+        {% elif lihat == 'rating' %}
+        <form method="post" action="{{ url_for('hapus_rating', id_film=item.id_film) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ url_for('profil', lihat='rating') }}#daftar-aktivitas">
+          <button class="tombol-teks tautan-kecil">Hapus Rating</button>
+        </form>
+        {% elif lihat == 'riwayat' %}
+        <form method="post" action="{{ url_for('hapus_riwayat', id_film=item.id_film) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ url_for('profil', lihat='riwayat') }}#daftar-aktivitas">
+          <button class="tombol-teks tautan-kecil">Hapus</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="kosong-blok" style="margin-top: 0.75rem;">
+    <p>Belum ada data pada kategori ini.</p>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

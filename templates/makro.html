@@ -1,0 +1,126 @@
+{% macro bintang(id_film, nilai, tujuan) %}
+<form method="post" action="{{ url_for('beri_rating', id_film=id_film) }}" class="bintang" aria-label="Beri rating">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ tujuan }}">
+  {% for i in range(1, 6) %}
+  <button name="rating" value="{{ i }}" class="{{ 'aktif' if nilai and i <= nilai }}" title="Beri {{ i }} bintang" aria-label="Beri {{ i }} bintang">★</button>
+  {% endfor %}
+</form>
+{% endmacro %}
+
+{% macro tombol_suka(id_film, nilai, tujuan) %}
+<form method="post" action="{{ url_for('beri_suka', id_film=id_film) }}" class="pilih-suka">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ tujuan }}">
+  <button name="pilihan" value="{{ 'hapus' if nilai == 1 else 'suka' }}" class="{{ 'aktif suka' if nilai == 1 }}" aria-pressed="{{ 'true' if nilai == 1 else 'false' }}">Suka</button>
+  <button name="pilihan" value="{{ 'hapus' if nilai == 0 else 'tidak' }}" class="{{ 'aktif tidak' if nilai == 0 }}" aria-pressed="{{ 'true' if nilai == 0 else 'false' }}">Tidak</button>
+</form>
+{% endmacro %}
+
+{% macro poster_film(f, ukuran='') %}
+{% set src = f.poster_path | poster %}
+{% if src %}
+<img class="poster {{ ukuran }}" src="{{ src }}" alt="Poster {{ f.judul }}" loading="lazy">
+{% else %}
+<div class="poster kosong {{ ukuran }}" role="img" aria-label="Poster tidak tersedia"><span>{{ f.judul }}</span></div>
+{% endif %}
+{% endmacro %}
+
+{% macro kartu(f, pilihan=none, tujuan=none, skor=None, aksi=False, rating_nilai=None) %}
+<li class="film">
+  <a href="{{ url_for('film_detail', id_film=f.id_film) }}">{{ poster_film(f) }}</a>
+  <div class="film-teks">
+    <a class="judul-film" href="{{ url_for('film_detail', id_film=f.id_film) }}">{{ f.judul }}</a>
+    <span class="meta">{{ f.tahun_rilis }}, {{ f.genre | daftar | join(", ") }}</span>
+    {% if rating_nilai %}<span class="meta chip-rating-kartu">★ {{ rating_nilai }}/5</span>{% endif %}
+    {% if skor is not none %}<span class="meta skor-kecil">Cosine {{ skor | angka(4) }}</span>{% endif %}
+    {% if aksi %}{{ tombol_suka(f.id_film, pilihan.get(f.id_film) if pilihan else None, tujuan) }}{% endif %}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro kartu_lengkap(f, pilihan, tujuan) %}
+{% set nilai = pilihan.get(f.id_film) if pilihan else None %}
+<li class="film film-lengkap {{ 'terpilih-suka' if nilai == 1 else ('terpilih-tidak' if nilai == 0) }}">
+  {{ poster_film(f) }}
+  <div class="film-teks">
+    <strong class="judul-film">{{ f.judul }}</strong>
+    <span class="meta">{{ f.tahun_rilis }} &bull; {{ f.genre | daftar | join(", ") }}</span>
+    {{ tombol_suka(f.id_film, nilai, tujuan) }}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro form_cari(aksi, kr, daftar_genre, daftar_negara, daftar_tahun) %}
+<form class="cari-lengkap" method="get" action="{{ aksi }}" role="search">
+  <label>Judul <input name="q" value="{{ kr.q }}" placeholder="Judul film"></label>
+  <label>Genre
+    <select name="genre">
+      <option value="">Semua genre</option>
+      {% for g in daftar_genre %}<option value="{{ g }}" {{ 'selected' if g == kr.genre }}>{{ g }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Sinopsis <input name="sinopsis" value="{{ kr.sinopsis }}" placeholder="Kata kunci sinopsis"></label>
+  <label>Sutradara <input name="sutradara" value="{{ kr.sutradara }}" placeholder="Nama sutradara"></label>
+  <label>Aktor <input name="aktor" value="{{ kr.aktor }}" placeholder="Nama aktor"></label>
+  <label>Negara produksi
+    <select name="negara">
+      <option value="">Semua negara</option>
+      {% for c in daftar_negara %}<option value="{{ c }}" {{ 'selected' if c == kr.negara }}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Tahun
+    <select name="tahun">
+      <option value="">Semua tahun</option>
+      {% for t in daftar_tahun %}<option value="{{ t }}" {{ 'selected' if t|string == kr.tahun }}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="baris-tombol">
+    <button class="tombol">Cari</button>
+    <a class="tombol sekunder" href="{{ aksi }}">Atur ulang</a>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro paginasi(endpoint, halaman, jumlah_halaman, qs='') %}
+{% if jumlah_halaman > 1 %}
+<nav class="halaman" aria-label="Halaman">
+  {% if halaman > 1 %}
+    <a class="hal-nav" href="{{ url_for(endpoint) }}?{{ qs }}{{ '&' if qs }}hal={{ halaman - 1 }}">Sebelumnya</a>
+  {% else %}
+    <span class="hal-nav mati">Sebelumnya</span>
+  {% endif %}
+
+  <div class="hal-nomor">
+    {% for p in range(1, jumlah_halaman + 1) %}
+      {% if p == 1 or p == jumlah_halaman or (p >= halaman - 1 and p <= halaman + 1) %}
+        {% if p == halaman %}
+          <span class="hal-angka aktif" aria-current="page">{{ p }}</span>
+        {% else %}
+          <a class="hal-angka" href="{{ url_for(endpoint) }}?{{ qs }}{{ '&' if qs }}hal={{ p }}">{{ p }}</a>
+        {% endif %}
+      {% elif p == 2 and halaman > 3 %}
+        <span class="hal-titik">…</span>
+      {% elif p == jumlah_halaman - 1 and halaman < jumlah_halaman - 2 %}
+        <span class="hal-titik">…</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if halaman < jumlah_halaman %}
+    <a class="hal-nav" href="{{ url_for(endpoint) }}?{{ qs }}{{ '&' if qs }}hal={{ halaman + 1 }}">Berikutnya</a>
+  {% else %}
+    <span class="hal-nav mati">Berikutnya</span>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro tombol_kembali(tujuan) %}
+<div class="baris-kembali">
+  <a class="tombol-kembali" href="{{ tujuan }}">
+    <span aria-hidden="true">&larr;</span>
+    <span>Kembali</span>
+  </a>
+</div>
+{% endmacro %}

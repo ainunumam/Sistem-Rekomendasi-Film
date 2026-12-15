@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block judul %}Dasbor Admin | Rekomendasi Film{% endblock %}
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Dasbor Admin</h1>
+  <p>Ringkasan katalog film, aktivitas rating bintang, pilihan onboarding, penilaian website, dan hasil evaluasi Precision@K.</p>
+</section>
+
+<dl class="statistik">
+  <div><dt>Total Film</dt><dd>{{ ringkas.film }}</dd></div>
+  <div><dt>Pengguna Terdaftar</dt><dd>{{ ringkas.pengguna }}</dd></div>
+  <div><dt>Total Rating</dt><dd>{{ ringkas.rating }}</dd></div>
+  <div><dt>Evaluasi Selesai</dt><dd>{{ ringkas.evaluasi }}</dd></div>
+  <div><dt>Ulasan Website</dt><dd class="aksen-angka">{{ ringkas.ulasan_web }}</dd></div>
+  <div><dt>Rating Website</dt><dd>{{ (ringkas.rata_web | angka(1) ~ ' / 5') if ringkas.rata_web is not none else '-' }}</dd></div>
+  <div><dt>Rasio Kepuasan Suka</dt><dd>{{ (ringkas.tingkat_suka ~ '%') if ringkas.tingkat_suka is not none else '-' }}</dd></div>
+  <div><dt>Rata-rata Precision@K</dt><dd>{{ ringkas.rata_precision | angka(2) if ringkas.rata_precision is not none else '-' }}</dd></div>
+</dl>
+
+<section class="grid-tautan-admin">
+  <a class="kartu-admin" href="{{ url_for('admin_film') }}">
+    <h2>Kelola Film</h2>
+    <p>Sinkronisasi data film terbaru dari TMDb API, cari katalog, atau hapus data film.</p>
+  </a>
+  <a class="kartu-admin" href="{{ url_for('admin_pengguna') }}">
+    <h2>Kelola Pengguna</h2>
+    <p>Pantau aktivitas rating, riwayat tontonan, dan kelola pilihan onboarding tiap pengguna.</p>
+  </a>
+  <a class="kartu-admin" href="{{ url_for('admin_evaluasi') }}">
+    <h2>Rekap Evaluasi</h2>
+    <p>Lihat ringkasan nilai Precision@K per nilai K dan rincian setiap pengujian.</p>
+  </a>
+  <a class="kartu-admin" href="{{ url_for('tentang') }}#penilaian-web">
+    <h2>Penilaian Website</h2>
+    <p>Pantau atau moderasi ulasan bintang dan komentar pengguna terhadap website.</p>
+  </a>
+</section>
+{% endblock %}

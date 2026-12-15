@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "makro.html" import kartu, poster_film with context %}
+{% block judul %}Beranda | Rekomendasi Film{% endblock %}
+
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-beranda" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="lazy">
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block isi %}
+{% if hero %}
+<section class="hero-rekom">
+  {% if hero.poster_path %}
+  <img class="hero-gambar" src="{{ hero.poster_path | poster }}" alt="" aria-hidden="true">
+  {% endif %}
+  <div class="hero-isi">
+    <span class="hero-lencana">Rekomendasi #1</span>
+    <h1>{{ hero.judul }} <span class="hero-tahun">({{ hero.tahun_rilis }})</span></h1>
+    <p class="hero-sinopsis">{{ hero.sinopsis }}</p>
+    <div class="baris-tombol">
+      <a class="tombol tombol-hero" href="{{ url_for('film_detail', id_film=hero.id_film) }}">Lihat Detail</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="seksi-beranda">
+  <h2 class="judul-seksi">Rekomendasi untukmu</h2>
+  {% if eval_beku %}
+  <p class="info-eval-beranda">
+    {% if terisi_eval < total_eval %}
+    {{ total_eval }} film rekomendasi awal dikunci sementara agar kamu mudah memberi rating ({{ terisi_eval }}/{{ total_eval }} sudah dirating).
+    {% else %}
+    Semua {{ total_eval }} film rekomendasi awal sudah kamu beri rating.
+    {% endif %}
+  </p>
+  {% endif %}
+  {% if rekom %}
+  <ul class="grid-film grid-lanskap">
+    {% for f in rekom %}{{ kartu(f, pilihan, request.full_path.rstrip('?'), rating_nilai=rating_pengguna.get(f.id_film) if eval_beku else None) }}{% endfor %}
+  </ul>
+  {% else %}
+  <div class="kosong-blok">
+    {% if ada_profil %}
+    <h2>Tidak ada film lain untuk direkomendasikan</h2>
+    <p>Semua film sudah menjadi bagian dari profilmu.</p>
+    {% else %}
+    <h2>Profilmu belum terbentuk</h2>
+    <p>Buka detail beberapa film di bawah atau lewat <a href="{{ url_for('cari') }}">Cari Film</a>, lalu tandai Suka atau beri rating {{ batas_suka }} atau lebih untuk membentuk profil rekomendasimu.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if terakhir_dilihat %}
+<section class="seksi-beranda">
+  <h2 class="judul-seksi">Terakhir Dilihat</h2>
+  <ul class="grid-film grid-lanskap grid-geser">
+    {% for f in terakhir_dilihat %}{{ kartu(f) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if populer %}
+<section class="seksi-beranda">
+  <h2 class="judul-seksi">Film Populer</h2>
+  <ul class="grid-film grid-populer grid-geser">
+    {% for f in populer %}{{ kartu(f) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

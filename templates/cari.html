@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "makro.html" import kartu, paginasi with context %}
+
+{% block judul %}Cari Film | Rekomendasi Film{% endblock %}
+
+{% block latar %}
+{% if latar_poster %}
+<div class="latar-cari" aria-hidden="true">
+  {% for p in latar_poster %}
+  <img src="{{ p | poster }}" alt="" loading="lazy">
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block isi %}
+<section class="kepala-halaman">
+  <h1>Cari Film</h1>
+  <p>Telusuri katalog film berdasarkan judul, genre, tahun, negara, maupun sinopsis, sutradara, dan aktor.</p>
+</section>
+
+<form class="cari-panel" method="get" action="{{ url_for('cari') }}" role="search">
+  <div class="cari-utama">
+    <div class="kotak-cari">
+      <svg class="ikon-cari" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input name="q" value="{{ kr.q }}" placeholder="Cari berdasarkan judul film..." aria-label="Judul film">
+    </div>
+    <button class="tombol tombol-cari">Cari</button>
+    <a class="tombol sekunder" href="{{ url_for('cari') }}">Atur Ulang</a>
+  </div>
+
+  <div class="cari-filter">
+    <label>Genre
+      <select name="genre">
+        <option value="">Semua Genre</option>
+        {% for g in daftar_genre %}<option value="{{ g }}" {{ 'selected' if g == kr.genre }}>{{ g }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Tahun
+      <select name="tahun">
+        <option value="">Semua Tahun</option>
+        {% for t in daftar_tahun %}<option value="{{ t }}" {{ 'selected' if t|string == kr.tahun }}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Negara
+      <select name="negara">
+        <option value="">Semua Negara</option>
+        {% for c in daftar_negara %}<option value="{{ c }}" {{ 'selected' if c == kr.negara }}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Urutkan
+      <select name="urut" onchange="this.form.submit()">
+        <option value="populer" {{ 'selected' if urut == 'populer' }}>Terpopuler</option>
+        <option value="judul" {{ 'selected' if urut == 'judul' }}>Judul (A–Z)</option>
+        <option value="terbaru" {{ 'selected' if urut == 'terbaru' }}>Terbaru</option>
+      </select>
+    </label>
+  </div>
+
+  <details class="filter-lanjut" {{ 'open' if kr.sinopsis or kr.sutradara or kr.aktor }}>
+    <summary>Filter atribut lanjutan (Sinopsis, Sutradara, Aktor)</summary>
+    <div class="cari-lanjut-grid">
+      <label>Sinopsis <input name="sinopsis" value="{{ kr.sinopsis }}" placeholder="Kata kunci sinopsis"></label>
+      <label>Sutradara <input name="sutradara" value="{{ kr.sutradara }}" placeholder="Nama sutradara"></label>
+      <label>Aktor <input name="aktor" value="{{ kr.aktor }}" placeholder="Nama aktor"></label>
+    </div>
+  </details>
+</form>
+
+<section class="bagian">
+  <p class="info-hasil">Menampilkan <strong>{{ films | length }}</strong> dari <strong>{{ total }}</strong> film{% if kr.q or kr.genre or kr.tahun or kr.negara or kr.sinopsis or kr.sutradara or kr.aktor %} untuk pencarian Anda{% endif %}</p>
+
+  {% if films %}
+  <ul class="grid-film grid-cari">
+    {% for f in films %}
+      {{ kartu(f) }}
+    {% endfor %}
+  </ul>
+
+  {{ paginasi('cari', halaman, jumlah_halaman, qs) }}
+
+  {% else %}
+  <div class="kosong-blok">
+    <h2>Tidak ada film yang cocok</h2>
+    <p>Coba kata kunci lain atau longgarkan filternya.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

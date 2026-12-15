@@ -1,0 +1,176 @@
+.latar-beranda {
+  position: fixed; top: 0; right: 0; width: min(65vw, 760px); height: 420px;
+  z-index: -1; pointer-events: none; overflow: hidden;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; padding: 1rem;
+  opacity: 0.18; filter: blur(5px) saturate(1.1);
+  -webkit-mask-image: radial-gradient(ellipse at 75% 25%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 75% 25%, #000 10%, transparent 72%);
+}
+.latar-beranda img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; }
+
+/* ---- Hero Banner Rekomendasi #1 ---- */
+.hero-rekom {
+  position: relative; overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(120deg, rgba(14, 27, 38, 0.94) 0%, rgba(16, 33, 46, 0.85) 100%);
+  padding: 2rem clamp(1.35rem, 3vw, 2.25rem);
+  margin-bottom: 2.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.hero-rekom::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 20, 29, 0.97) 34%, rgba(10, 20, 29, 0.72) 64%, rgba(10, 20, 29, 0.32) 100%);
+}
+.hero-gambar {
+  position: absolute; top: 0; right: 0; width: 65%; height: 100%;
+  object-fit: cover; object-position: center 22%;
+  opacity: 0.72; pointer-events: none;
+}
+.hero-isi { position: relative; z-index: 1; max-width: 64ch; }
+.hero-lencana {
+  display: inline-block; margin-bottom: 0.75rem;
+  padding: 0.25rem 0.78rem; border-radius: 999px;
+  background: rgba(26, 209, 163, 0.16);
+  border: 1px solid rgba(26, 209, 163, 0.42);
+  color: #7ff7d8; font: 600 0.82rem var(--font-isi);
+}
+.hero-isi h1 {
+  font-family: var(--font-isi); font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700; letter-spacing: -0.02em;
+}
+.hero-tahun { font-weight: 400; color: var(--pudar); }
+.hero-sinopsis {
+  color: #c2d0dc; font-size: 0.95rem; line-height: 1.55;
+  margin: 0.65rem 0 1.25rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tombol-hero {
+  background: linear-gradient(135deg, #27dfb1, #139f7e); color: var(--aksen-tinta);
+  border-radius: 9px; padding: 0.58rem 1.25rem;
+}
+.hero-isi .tombol.sekunder { border-radius: 9px; padding: 0.56rem 1.2rem; }
+
+/* ---- Judul Seksi ---- */
+.seksi-beranda { margin-top: 2.35rem; }
+.judul-seksi {
+  font-family: var(--font-isi); font-size: 1.28rem; font-weight: 700;
+  letter-spacing: -0.01em; margin: 0 0 1.1rem;
+  border-left: 4px solid var(--aksen); padding-left: 0.75rem;
+}
+.info-eval-beranda {
+  margin: -0.55rem 0 1rem;
+  color: var(--pudar);
+  font-size: 0.9rem;
+}
+.chip-rating-kartu {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(245, 185, 66, 0.14);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  color: var(--bintang);
+  font: 600 0.76rem/1.45 var(--font-angka);
+}
+
+/* ---- Grid Rekomendasi (kartu glass dengan crop lanskap seperti mockup) ---- */
+.grid-lanskap {
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 1.1rem;
+}
+.grid-lanskap .film,
+.grid-populer .film {
+  background: rgba(13, 24, 34, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 0.55rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.grid-lanskap .film:hover,
+.grid-populer .film:hover {
+  transform: translateY(-3px);
+  border-color: rgba(26, 209, 163, 0.6);
+  box-shadow: 0 0 22px rgba(26, 209, 163, 0.18), 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+.grid-lanskap .film > a,
+.grid-populer .film > a {
+  border: 0; border-radius: 8px; transform: none; box-shadow: none;
+}
+.grid-lanskap .film:hover > a,
+.grid-populer .film:hover > a { transform: none; box-shadow: none; }
+.grid-lanskap .poster { aspect-ratio: 16 / 10; object-position: center 24%; border-radius: 8px; }
+.grid-lanskap .film-teks,
+.grid-populer .film-teks { padding: 0.1rem; gap: 3px; }
+.grid-film .film-teks .judul-film,
+.grid-film .film-teks .meta {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.grid-lanskap .skor-kecil {
+  margin-top: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #c2d4e0;
+  box-shadow: none;
+}
+
+/* ---- Baris Horizontal Mini ("Karena Kamu Menyukai ...") ---- */
+.grid-mini {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 0.95rem;
+}
+.kartu-mini {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 0.75rem; align-items: center;
+  background: rgba(13, 24, 34, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px; padding: 0.55rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.kartu-mini:hover {
+  transform: translateY(-2px);
+  border-color: rgba(26, 209, 163, 0.55);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.mini-thumb { display: block; border-radius: 7px; overflow: hidden; }
+.mini-thumb .poster.kecil { width: 54px; }
+.mini-teks { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mini-teks .judul-film,
+.mini-teks .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.skor-gelap {
+  display: inline-block; align-self: flex-start; margin-top: 2px;
+  padding: 1px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #b8cad7; font: 500 0.76rem/1.5 var(--font-angka);
+}
+
+/* ---- Baris Horizontal Geser (Terakhir Dilihat & Film Populer) ---- */
+.grid-geser {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.65rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: rgba(26, 209, 163, 0.45) rgba(255, 255, 255, 0.06);
+  scrollbar-width: thin;
+}
+.grid-geser::-webkit-scrollbar { height: 7px; }
+.grid-geser::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 999px; }
+.grid-geser::-webkit-scrollbar-thumb { background: rgba(26, 209, 163, 0.4); border-radius: 999px; }
+.grid-geser::-webkit-scrollbar-thumb:hover { background: var(--aksen); }
+.grid-geser .film {
+  flex: 0 0 172px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 720px) {
+  .hero-gambar { width: 100%; opacity: 0.35; }
+  .hero-rekom::after { background: linear-gradient(180deg, rgba(10, 20, 29, 0.75), rgba(10, 20, 29, 0.96)); }
+  .grid-lanskap:not(.grid-geser) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+}
+@media (max-width: 520px) {
+  .hero-rekom { padding: 1.35rem 1.15rem; margin-bottom: 1.75rem; }
+  .grid-geser .film { flex: 0 0 148px; }
+  .grid-mini { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,50 @@
+.pilih-k { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 1rem 0 1.25rem; }
+.nav-langkah { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
+.nav-langkah .chip { padding: 0.32rem 0.85rem; margin: 0; transition: border-color 0.16s ease, color 0.16s ease; }
+.nav-langkah .chip:hover { border-color: var(--aksen); color: var(--tinta); }
+.langkah {
+  margin: 0 0 1.75rem; max-width: 100%;
+  background: var(--permukaan); border: 1px solid var(--garis);
+  border-radius: 14px; padding: 1.5rem;
+}
+.langkah h2 { font-family: var(--font-isi); margin-bottom: 0.7rem; }
+.langkah p { max-width: 75ch; }
+.rumus {
+  font-family: var(--font-angka); font-size: 0.94rem; line-height: 1.8;
+  background: var(--permukaan); color: #ccf8ec;
+  border: 1px solid rgba(26, 209, 163, 0.22); border-left: 4px solid var(--aksen);
+  border-radius: 8px; padding: 0.85rem 1.1rem; overflow-x: auto; max-width: 100%;
+}
+
+/* Tabel perhitungan & evaluasi */
+.gulir { overflow-x: auto; background: var(--permukaan); border: 1px solid var(--garis); border-radius: 10px; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid var(--garis); white-space: nowrap; }
+th { font-weight: 600; background: rgba(255, 255, 255, 0.04); color: var(--tinta); }
+td.angka, th.angka { text-align: right; font-family: var(--font-angka); }
+td.mono { font-family: var(--font-angka); color: #8ff7da; }
+tfoot td { font-weight: 600; border-bottom: 0; background: var(--aksen-muda); color: #ccf8ec; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* Daftar peringkat & skor kemiripan */
+.daftar-baris {
+  list-style: none; margin: 0; padding: 0 1.25rem;
+  background: var(--permukaan); border: 1px solid var(--garis); border-radius: 14px;
+}
+.baris-film { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--garis); }
+.baris-film:last-child { border-bottom: 0; }
+.baris-film .aksi { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; text-align: right; }
+.baris-film .aksi form { margin: 0; }
+.peringkat { counter-reset: urut; }
+.skor { font: 500 1.5rem var(--font-angka); }
+.batang { width: 140px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; }
+.batang i { display: block; height: 100%; background: var(--aksen); }
+.centang { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; font-weight: 500; }
+.centang input { width: 1.2rem; height: 1.2rem; accent-color: var(--aksen); }
+
+@media (max-width: 720px) {
+  .langkah { padding: 1.1rem; }
+  .daftar-baris { padding: 0 0.9rem; }
+  .baris-film { grid-template-columns: 56px minmax(0, 1fr); gap: 0.75rem; }
+  .baris-film .aksi { grid-column: 2; align-items: flex-start; text-align: left; }
+}
